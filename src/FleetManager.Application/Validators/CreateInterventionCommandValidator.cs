@@ -5,7 +5,9 @@ namespace FleetManager.Application.Validators;
 
 public class CreateInterventionCommandValidator : AbstractValidator<CreateInterventionCommand>
 {
-    public CreateInterventionCommandValidator()
+    // L'horloge est injectée, comme pour la location : les tests peuvent ainsi fixer « aujourd'hui »
+    // sans dépendre de la date réelle d'exécution.
+    public CreateInterventionCommandValidator(TimeProvider time)
     {
         RuleFor(x => x.VehicleId).NotEmpty();
         RuleFor(x => x.StoreId).NotEmpty();
@@ -14,7 +16,7 @@ public class CreateInterventionCommandValidator : AbstractValidator<CreateInterv
 
         RuleFor(x => x.PlannedStartDate)
             .NotEmpty()
-            .GreaterThanOrEqualTo(_ => DateTime.UtcNow.Date)
+            .GreaterThanOrEqualTo(_ => time.GetUtcNow().UtcDateTime.Date)
             .WithMessage("Planned start date cannot be in the past.");
 
         RuleFor(x => x.PlannedEndDate)
